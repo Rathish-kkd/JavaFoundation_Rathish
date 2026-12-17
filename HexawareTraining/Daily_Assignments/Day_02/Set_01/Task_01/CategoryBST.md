@@ -3,7 +3,7 @@
 ## Product Category BST
 
 ### Program
-'''java
+```java
 
 package com.hexaware;
 
