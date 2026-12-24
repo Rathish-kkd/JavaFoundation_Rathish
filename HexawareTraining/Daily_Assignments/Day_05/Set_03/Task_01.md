@@ -92,50 +92,9 @@ Stores billing details for each visit.
 - One department can have multiple doctors.
 - Each visit is associated with one billing record.
 
-### 5. ER Diagram
 
-```mermaid
-erDiagram
-    PATIENT ||--o{ VISIT : has
-    DOCTOR ||--o{ VISIT : attends
-    DEPARTMENT ||--o{ DOCTOR : contains
-    VISIT ||--|| BILLING : generates
 
-    PATIENT {
-        int Patient_ID PK
-        varchar Patient_Name
-        varchar Address
-    }
-
-    DEPARTMENT {
-        int Department_ID PK
-        varchar Department_Name
-    }
-
-    DOCTOR {
-        int Doctor_ID PK
-        varchar Doctor_Name
-        int Department_ID FK
-    }
-
-    VISIT {
-        int Visit_ID PK
-        int Patient_ID FK
-        int Doctor_ID FK
-        date Visit_Date
-        varchar Diagnosis
-        varchar Prescription
-    }
-
-    BILLING {
-        int Bill_ID PK
-        int Visit_ID FK
-        decimal Bill_Amount
-        varchar Status
-    }
-```
-
-### 6. Advantages of Normalisation
+### 5. Advantages of Normalisation
 
 1. Reduces duplicate data.
 2. Avoids insertion, update and deletion anomalies.
