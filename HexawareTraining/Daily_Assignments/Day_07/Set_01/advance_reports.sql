@@ -186,3 +186,52 @@ WHERE shipping_cost > ALL (
     FROM shipments
     WHERE carrier_id = 1
 );
+
+
+
+-- DAY 07 - SET 01 - TASK 03
+-- Rewrite Subqueries as Joins
+
+-- Query 1: Using IN subquery
+-- Find customers who have made shipments
+
+SELECT
+    customer_id,
+    customer_name
+FROM customers
+WHERE customer_id IN (
+    SELECT customer_id
+    FROM shipments
+);
+
+
+-- Rewritten using INNER JOIN
+SELECT DISTINCT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+INNER JOIN shipments s
+    ON c.customer_id = s.customer_id;
+
+
+-- Query 2: Using EXISTS subquery
+-- Find carriers that have handled shipments
+
+SELECT
+    carrier_id,
+    carrier_name
+FROM carriers cr
+WHERE EXISTS (
+    SELECT 1
+    FROM shipments s
+    WHERE s.carrier_id = cr.carrier_id
+);
+
+
+-- Rewritten using INNER JOIN
+SELECT DISTINCT
+    cr.carrier_id,
+    cr.carrier_name
+FROM carriers cr
+INNER JOIN shipments s
+    ON cr.carrier_id = s.carrier_id;
