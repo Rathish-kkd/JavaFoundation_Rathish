@@ -111,3 +111,78 @@ INNER JOIN shipments s
     ON d.shipment_id = s.shipment_id
 INNER JOIN carriers cr
     ON s.carrier_id = cr.carrier_id;
+
+
+
+-- DAY 07 - SET 01 - TASK 02
+-- Subqueries using IN, EXISTS, ANY and ALL
+
+-- Query 1: Find customers who shipped to every hub
+SELECT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+WHERE NOT EXISTS (
+    SELECT h.hub_id
+    FROM hubs h
+    WHERE NOT EXISTS (
+        SELECT s.shipment_id
+        FROM shipments s
+        WHERE s.customer_id = c.customer_id
+          AND s.destination_hub_id = h.hub_id
+    )
+);
+
+
+-- Query 2: Find customers who shipped to at least one hub
+SELECT
+    customer_id,
+    customer_name
+FROM customers
+WHERE customer_id IN (
+    SELECT customer_id
+    FROM shipments
+);
+
+
+-- Query 3: Find carriers whose average delay is above
+-- the overall average delay
+SELECT
+    cr.carrier_id,
+    cr.carrier_name,
+    AVG(DATEDIFF(s.actual_delivery, s.expected_delivery)) AS avg_delay
+FROM carriers cr
+INNER JOIN shipments s
+    ON cr.carrier_id = s.carrier_id
+GROUP BY cr.carrier_id, cr.carrier_name
+HAVING AVG(DATEDIFF(s.actual_delivery, s.expected_delivery)) >
+(
+    SELECT AVG(DATEDIFF(actual_delivery, expected_delivery))
+    FROM shipments
+);
+
+
+-- Query 4: Find shipments with shipping cost greater than
+-- ANY shipment handled by carrier 1
+SELECT
+    shipment_id,
+    shipping_cost
+FROM shipments
+WHERE shipping_cost > ANY (
+    SELECT shipping_cost
+    FROM shipments
+    WHERE carrier_id = 1
+);
+
+
+-- Query 5: Find shipments with shipping cost greater than
+-- ALL shipments handled by carrier 1
+SELECT
+    shipment_id,
+    shipping_cost
+FROM shipments
+WHERE shipping_cost > ALL (
+    SELECT shipping_cost
+    FROM shipments
+    WHERE carrier_id = 1
+);
