@@ -235,3 +235,23 @@ SELECT DISTINCT
 FROM carriers cr
 INNER JOIN shipments s
     ON cr.carrier_id = s.carrier_id;
+
+
+
+-- DAY 07 - SET 01 - TASK 04
+-- Second Highest Shipping Cost Per Hub
+
+SELECT
+    h.hub_id,
+    h.hub_name,
+    (
+        SELECT MAX(s1.shipping_cost)
+        FROM shipments s1
+        WHERE s1.origin_hub_id = h.hub_id
+          AND s1.shipping_cost < (
+              SELECT MAX(s2.shipping_cost)
+              FROM shipments s2
+              WHERE s2.origin_hub_id = h.hub_id
+          )
+    ) AS second_highest_cost
+FROM hubs h;
