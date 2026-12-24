@@ -189,3 +189,65 @@ SELECT
     END AS payment_status
 FROM invoices;
 
+USE telecom_db;
+
+-- DAY 06 - SET 03 - TASK 03
+-- Demonstrating NULL Effects on SUM and AVG
+
+
+-- Query 1: Display Subscribers with Their Usage Records
+
+SELECT
+    s.subscriber_id,
+    s.subscriber_name,
+    cr.data_used
+FROM subscribers s
+LEFT JOIN call_records cr
+    ON s.subscriber_id = cr.subscriber_id;
+
+
+-- Query 2: Demonstrate SUM and AVG with NULL Values
+
+SELECT
+    SUM(cr.data_used) AS total_data_usage,
+    AVG(cr.data_used) AS average_data_usage
+FROM subscribers s
+LEFT JOIN call_records cr
+    ON s.subscriber_id = cr.subscriber_id;
+
+
+-- Query 3: Handle NULL Values Using IFNULL()
+
+SELECT
+    s.subscriber_id,
+    s.subscriber_name,
+    IFNULL(SUM(cr.data_used), 0) AS total_data_usage
+FROM subscribers s
+LEFT JOIN call_records cr
+    ON s.subscriber_id = cr.subscriber_id
+GROUP BY s.subscriber_id, s.subscriber_name;
+
+
+-- Query 4: Handle NULL Values Using COALESCE()
+
+SELECT
+    s.subscriber_id,
+    s.subscriber_name,
+    COALESCE(SUM(cr.call_minutes), 0) AS total_call_minutes
+FROM subscribers s
+LEFT JOIN call_records cr
+    ON s.subscriber_id = cr.subscriber_id
+GROUP BY s.subscriber_id, s.subscriber_name;
+
+
+-- Query 5: Compare SUM and AVG Before and After Handling NULL
+
+SELECT
+    SUM(cr.data_used) AS sum_without_replacement,
+    AVG(cr.data_used) AS avg_without_replacement,
+    SUM(IFNULL(cr.data_used, 0)) AS sum_with_ifnull,
+    AVG(IFNULL(cr.data_used, 0)) AS avg_with_ifnull
+FROM subscribers s
+LEFT JOIN call_records cr
+    ON s.subscriber_id = cr.subscriber_id;
+
