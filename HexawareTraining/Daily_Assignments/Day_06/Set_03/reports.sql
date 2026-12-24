@@ -251,3 +251,50 @@ FROM subscribers s
 LEFT JOIN call_records cr
     ON s.subscriber_id = cr.subscriber_id;
 
+
+USE telecom_db;
+
+-- DAY 06 - SET 03 - TASK 04
+-- Revenue Per Plan and Circle
+
+
+-- Query 1: Total Revenue Per Plan and Circle
+
+SELECT
+    p.plan_name,
+    s.circle,
+    SUM(i.amount) AS total_revenue,
+    COUNT(i.invoice_id) AS total_invoices,
+    ROUND(AVG(i.amount), 2) AS average_revenue
+FROM subscribers s
+INNER JOIN plans p
+    ON s.plan_id = p.plan_id
+INNER JOIN invoices i
+    ON s.subscriber_id = i.subscriber_id
+GROUP BY
+    p.plan_id,
+    p.plan_name,
+    s.circle
+ORDER BY
+    total_revenue DESC;
+
+
+-- Query 2: Subscriber Count and Revenue Per Plan and Circle
+
+SELECT
+    p.plan_name,
+    s.circle,
+    COUNT(DISTINCT s.subscriber_id) AS total_subscribers,
+    SUM(i.amount) AS total_revenue
+FROM subscribers s
+INNER JOIN plans p
+    ON s.plan_id = p.plan_id
+INNER JOIN invoices i
+    ON s.subscriber_id = i.subscriber_id
+GROUP BY
+    p.plan_id,
+    p.plan_name,
+    s.circle
+ORDER BY
+    s.circle,
+    total_revenue DESC;
