@@ -115,3 +115,77 @@ JOIN call_records cr
 GROUP BY s.subscriber_id, s.subscriber_name
 ORDER BY total_data_used DESC
 LIMIT 10;
+
+
+USE telecom_db;
+
+-- DAY 06 - SET 03 - TASK 02
+-- String and Date Functions
+
+
+-- Query 1: Format Invoice Numbers
+
+SELECT
+    invoice_id,
+    CONCAT(
+        'INV-',
+        SUBSTRING(
+            CONCAT('00000', invoice_id),
+            -5
+        )
+    ) AS formatted_invoice_number
+FROM invoices;
+
+
+-- Query 2: Calculate Days Remaining Until Due Date
+
+SELECT
+    invoice_id,
+    due_date,
+    DATEDIFF(due_date, CURDATE()) AS days_remaining
+FROM invoices;
+
+
+-- Query 3: Display Invoice Due-Date Status
+
+SELECT
+    invoice_id,
+    due_date,
+    payment_date,
+    CASE
+        WHEN payment_date IS NOT NULL THEN 'Paid'
+        WHEN due_date < CURDATE() THEN 'Overdue'
+        WHEN due_date = CURDATE() THEN 'Due Today'
+        ELSE 'Pending'
+    END AS due_date_status
+FROM invoices;
+
+
+-- Query 4: Calculate Overdue Days
+
+SELECT
+    invoice_id,
+    due_date,
+    DATEDIFF(CURDATE(), due_date) AS overdue_days
+FROM invoices
+WHERE payment_date IS NULL
+    AND due_date < CURDATE();
+
+
+-- Query 5: Display Formatted Invoice Details
+
+SELECT
+    CONCAT(
+        'INV-',
+        SUBSTRING(CONCAT('00000', invoice_id), -5)
+    ) AS invoice_number,
+    subscriber_id,
+    CONCAT('Rs. ', amount) AS invoice_amount,
+    due_date,
+    CASE
+        WHEN payment_date IS NOT NULL THEN 'Paid'
+        WHEN due_date < CURDATE() THEN 'Overdue'
+        ELSE 'Pending'
+    END AS payment_status
+FROM invoices;
+
